@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Run With Shintaro — ゲーム風ラン動画 試作3案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #f4ede0; --ink: #2d2a26; --shu: #c8553d; --ai: #2f4858; --line: #ddd2bf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Zen Kaku Gothic New", system-ui, sans-serif; line-height: 1.7; }
+  header, main, footer { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+  header { padding-top: 36px; }
+  .eyebrow { font-family: "DotGothic16", monospace; color: var(--shu); letter-spacing: .1em; margin: 0; }
+  h1 { font-size: clamp(24px, 4.4vw, 38px); margin: 4px 0 8px; line-height: 1.3; }
+  .lead { margin: 0 0 18px; }
+  .panel { background: #fffaf0; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 18px 0; }
+  .panel h2 { font-size: 16px; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+  label { font-size: 13px; display: grid; gap: 2px; }
+  input[type=text], input[type=number] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: 150px; }
+  input[type=number] { width: 90px; }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; background: var(--ai); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--ai); border: 1.5px solid var(--ai); }
+  .btn.shu { background: var(--shu); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .file { position: relative; overflow: hidden; }
+  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .note { font-size: 12.5px; color: #6b645a; margin: 8px 0 0; }
+  .thumbs { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; }
+  .thumbs canvas, .thumbs img { height: 54px; border-radius: 4px; flex: none; }
+  .card { background: #fffaf0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 26px 0; }
+  .card .stage { position: relative; background: #111; aspect-ratio: 16 / 9; }
+  .card .stage canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .card .bar { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .card .bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--shu); }
+  .card .bar .t { font-family: "DotGothic16", monospace; min-width: 70px; }
+  .card .body { padding: 6px 18px 18px; }
+  .card h3 { margin: 10px 0 4px; font-size: 20px; }
+  .card h3 small { font-family: "DotGothic16", monospace; color: var(--shu); margin-right: 8px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 620px) { .cols { grid-template-columns: 1fr; } }
+  .cols h4 { margin: 6px 0 2px; font-size: 13px; }
+  .cols ul { margin: 0; padding-left: 1.2em; font-size: 14px; }
+  .status { font-size: 13px; color: var(--shu); }
+  footer { padding: 10px 18px 50px; font-size: 13px; color: #6b645a; }
+  a { color: var(--ai); }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">PROTOTYPE ・ 3 PATTERNS</p>
+  <h1>写真10枚が、20秒の「今日のラン」ゲーム動画になる</h1>
+  <p class="lead">有料AIを使わず、ブラウザだけで写真をドット絵に変換し、ゲームの世界に組み込む試作を3つ作りました。どれも同じ写真・同じ記録から作っています。気に入った方向を教えてください。</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>自分の写真で試す</h2>
+    <div class="row">
+      <span class="btn file">写真を選ぶ（最大12枚）<input id="files" type="file" accept="image/*" multiple></span>
+      <button class="btn ghost" id="sample" type="button">サンプルに戻す</button>
+      <label>タイトル<input id="title" type="text" value="皇居ラン"></label>
+      <label>距離 km<input id="dist" type="number" step="0.01" value="5.10"></label>
+      <label>タイム（分:秒）<input id="time" type="text" value="28:07" style="width:90px"></label>
+      <button class="btn" id="apply" type="button">反映</button>
+    </div>
+    <p class="note">写真は撮影時刻順に並びます。写真はこの端末の中だけで処理され、どこにも送信されません。<span class="status" id="status"></span></p>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <div id="cards"></div>
+</main>
+<footer>
+  費用ゼロ：外部APIなし／写真のドット絵化・ゲーム画面の描画・MP4書き出しはすべてブラウザ内で実行。<br>
+  MP4保存は約20秒かけて実時間で録画します（Chrome / Edge 推奨）。
+</footer>
+<script type="module" src="./present.js"></script>
+</body>
+</html>
