@@ -1,0 +1,23 @@
+{
+  "name": "Run With Shintaro",
+  "short_name": "Run Shintaro",
+  "description": "走って、見て、残す。日本の毎日をめぐるランニング日記。",
+  "id": "./",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4ede0",
+  "theme_color": "#f4ede0",
+  "lang": "ja",
+  "categories": ["health", "fitness", "travel", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "ランを記録 / Record", "url": "./#/record", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

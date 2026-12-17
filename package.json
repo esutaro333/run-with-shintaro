@@ -1,0 +1,9 @@
+{
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "e2e": "node test/e2e.cjs quick",
+    "serve": "python3 -m http.server 8765 --bind 127.0.0.1"
+  }
+}

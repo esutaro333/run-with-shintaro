@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Run With Shintaro</title>
+<meta name="description" content="走って、見て、残す。日本の毎日をめぐるランニング日記。">
+<meta name="theme-color" content="#f4ede0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <img class="mark" src="icons/icon.svg" alt="">
+    <span>Run <i>with</i> Shintaro</span>
+  </a>
+  <span class="spacer"></span>
+  <nav class="tabs" id="tabs" aria-label="Main"></nav>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button type="button" data-lang="ja">日本語</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<noscript>JavaScript を有効にしてください / Please enable JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
