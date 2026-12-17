@@ -2,7 +2,7 @@
 // - app shell: precached, served cache-first, refreshed on each new VERSION
 // - map tiles & fonts: cached as you browse (so a course you looked at works offline)
 // - published shares: network-first, so updates show up
-const VERSION = 'rws-v2';
+const VERSION = 'rws-v3';
 const SHELL = [
   './', 'index.html', 'share.html', 'manifest.webmanifest',
   'css/base.css', 'css/app.css', 'css/share.css',
@@ -12,6 +12,7 @@ const SHELL = [
   'js/app.js', 'js/db.js', 'js/geo.js', 'js/gpx.js', 'js/i18n.js', 'js/photo-link.js', 'js/photos.js', 'js/privacy.js',
   'js/publish.js', 'js/runs.js', 'js/settings.js', 'js/share-build.js', 'js/share-core.js', 'js/share.js', 'js/tiles.js',
   'js/tracker.js', 'js/ui-lite.js', 'js/ui.js', 'js/zip.js',
+  'js/game/pixel.js', 'js/game/player.js', 'js/game/road.js',
   'js/replay/exporter.js', 'js/replay/player.js', 'js/replay/renderer.js', 'js/replay/tilemap.js', 'js/replay/timeline.js',
   'js/views/compare.js', 'js/views/course-edit.js', 'js/views/courses.js', 'js/views/home.js', 'js/views/record.js',
   'js/views/review.js', 'js/views/run.js', 'js/views/settings.js',

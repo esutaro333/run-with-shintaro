@@ -161,7 +161,7 @@ function watchErrors(page, bag) {
   // ---- share page in preview mode
   const sp = await phone.newPage();
   watchErrors(sp, errors);
-  await sp.goto(BASE + `share.html?preview=${runId}`);
+  await sp.goto(BASE + `share.html?preview=${runId}&mode=map`);
   await sp.waitForSelector('.stage canvas');
   await sp.waitForTimeout(1200);
   ok('no stray "null" text on share preview', !(await sp.evaluate(() => /(^|\n)\s*null\s*(\n|$)/.test(document.body.innerText))));
@@ -216,6 +216,35 @@ function watchErrors(page, bag) {
   const jpg = fs.readFileSync(`${ROOT}/shares/${shareId}/p01.jpg`);
   ok('published photos have no EXIF', !jpg.includes(Buffer.from('Exif\0\0')) && !jpg.includes(Buffer.from('GPS')));
   await pp.screenshot({ path: `${SHOTS}/12-share-desktop.png`, fullPage: true });
+  // game video is the default view for strangers
+  ok('game video is the default view', await pp.locator('.stage.game').count() === 1);
+  await pp.waitForFunction(() => window.__gameScene, null, { timeout: 15000 });
+  const gs = await pp.evaluate(() => ({ n: window.__gameScene.photos.length, d: window.__gameScene.duration, ticks: document.querySelectorAll('.seek-wrap .tick').length }));
+  ok('game scene built from the published photos', gs.n === json.photos.length && gs.ticks === gs.n && gs.d > 15 && gs.d < 35, JSON.stringify(gs));
+  await pp.click('.start-overlay');
+  await pp.waitForTimeout(2500);
+  ok('game video plays', await pp.evaluate(() => window.__player.playing && window.__player.t > 1.5));
+  for (const [name, f] of [['14-game-intro', 0.06], ['15-game-photo', -1], ['16-game-finish', 0.99]]) {
+    await pp.evaluate((f) => { const p = window.__player; p.pause(); p.seek(f < 0 ? window.__gameScene.photoTimes[1] + 0.2 : p.duration * f); }, f);
+    await pp.waitForTimeout(300);
+    await pp.locator('.stage').screenshot({ path: `${SHOTS}/${name}.png` });
+  }
+  // a diary photo jumps to its place in the game video
+  await pp.locator('.polaroid').nth(2).click();
+  await pp.waitForTimeout(400);
+  const jt = await pp.evaluate(() => window.__player.t - window.__gameScene.photoTimes[2]);
+  ok('diary photo jumps into the game video', jt > -0.7 && jt < 0.6, `dt=${jt.toFixed(2)}`);
+  if (mode === 'all') {
+    const dl = pp.waitForEvent('download', { timeout: 60000 });
+    await pp.click('.controls .btn.small');
+    const d = await dl;
+    const v = await pp.evaluate(() => window.__lastVideo);
+    ok('game video saves as a file', v && v.size > 50000, `${d.suggestedFilename()} ${JSON.stringify(v)}`);
+  }
+  // switching to the map replay still works
+  await pp.click('.mode-toggle button:nth-child(2)');
+  await pp.waitForTimeout(800);
+  ok('map replay still available', await pp.evaluate(() => !!window.__player.tl));
   await pp.click('.start-overlay');
   await pp.waitForTimeout(6000);
   await pp.locator('.stage').screenshot({ path: `${SHOTS}/13-share-desktop-playing.png` });

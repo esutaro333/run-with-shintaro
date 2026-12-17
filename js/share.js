@@ -5,12 +5,18 @@ import { h, add, icon } from './ui-lite.js';
 import { formatDuration, formatPace } from './geo.js';
 import { ReplayPlayer, loadImages, loadFonts } from './replay/player.js';
 import { tileSource } from './tiles.js';
+import { GamePlayer, loadGameFont, exportGameVideo } from './game/player.js';
+import { buildGameScene } from './game/road.js';
 
 const params = new URLSearchParams(location.search);
 const main = document.getElementById('main');
 const LANG_KEY = 'rws.shareLang';
 let state = null; // { share, resolve, preview }
 let player = null;
+const MODE_KEY = 'rws.shareMode';
+let mode = ['game', 'map'].includes(params.get('mode')) ? params.get('mode') : (localStorage.getItem(MODE_KEY) || 'game');
+let gameScene = null;
+let gameSceneReady = null; // promise
 
 function initialLang() {
   const q = params.get('lang');
@@ -50,18 +56,24 @@ async function load() {
 }
 
 let images = null;
+let imagesReady = null;
 
 function render() {
   const { share, resolve, preview } = state;
-  const wasT = player?.t ?? 0;
-  const wasPlaying = player?.playing;
+  const keep = player && player.mode === mode;
+  const wasT = keep ? player.t : 0;
+  const wasPlaying = keep && player.playing;
   player?.destroy();
+  const game = mode === 'game';
   document.title = `${share.title || t('run.untitled')} — Run With Shintaro`;
   const s = share.stats;
 
   const canvas = h('canvas', { 'aria-label': share.title || 'replay' });
   const overlay = h('button.start-overlay', { type: 'button' }, h('span.disc', icon('play')), h('span.lbl', t('share.tapToStart')));
-  const stage = h('div.stage', canvas, wasT > 0 ? null : overlay);
+  const stage = h(`div.stage${game ? '.game' : ''}`, canvas, wasT > 0 ? null : overlay);
+  const modeBtn = (m, label) => h('button', { type: 'button', 'aria-pressed': String(mode === m), on: { click: () => { if (mode === m) return; mode = m; localStorage.setItem(MODE_KEY, m); render(); } } }, label);
+  const modes = h('div.mode-toggle', { role: 'group', 'aria-label': t('share.mode') }, modeBtn('game', t('share.modeGame')), modeBtn('map', t('share.modeMap')));
+  const saveBtn = game ? h('button.btn.small', { type: 'button' }, icon('download'), h('span', t('share.saveVideo'))) : null;
   const playBtn = h('button.btn.icon', { type: 'button', 'aria-label': t('share.play') }, icon('play'));
   const seek = h('input', { type: 'range', min: 0, max: 1000, value: 0, step: 1, 'aria-label': 'seek' });
   const seekWrap = h('div.seek-wrap', seek);
@@ -93,16 +105,30 @@ function render() {
       ),
       share.comment ? h('p.comment', share.comment) : null,
     ),
+    modes,
     stage,
-    h('div.controls', playBtn, seekWrap, time, speed, fsBtn),
+    h('div.controls', playBtn, seekWrap, time, speed, fsBtn, saveBtn),
     diary,
     h('footer.s-foot', h('span', t('share.madeWith')), h('span', `Map: ${tileSource(share.tiles).text}`)),
   );
 
-  player = new ReplayPlayer(canvas, share, { text: replayText(), images: images || new Map() });
+  if (game) {
+    player = new GamePlayer(canvas, gameScene);
+    if (!gameScene) ensureGameScene().then((sc) => { if (player instanceof GamePlayer) player.setScene(sc); });
+  } else {
+    player = new ReplayPlayer(canvas, share, { text: replayText(), images: images || new Map() });
+  }
+  player.mode = mode;
   window.__player = player; // for automated checks
-  for (const pt of player.tl.photoTimes) seekWrap.append(h('span.tick', { style: { left: `${(pt / player.duration) * 100}%` } }));
+  const drawTicks = () => {
+    seekWrap.querySelectorAll('.tick').forEach((x) => x.remove());
+    const times = game ? player.photoTimes : player.tl.photoTimes;
+    for (const pt of times) seekWrap.append(h('span.tick', { style: { left: `${(pt / player.duration) * 100}%` } }));
+  };
+  drawTicks();
+  player.addEventListener('ready', drawTicks);
   if (wasT) player.seek(wasT);
+  if (saveBtn) saveBtn.addEventListener('click', () => saveVideo(saveBtn));
 
   const updateTime = () => {
     seek.value = String(Math.round((player.t / player.duration) * 1000));
@@ -126,11 +152,53 @@ function render() {
   document.addEventListener('keydown', onKey);
 
   function seekToPhoto(i) {
+    if (game) {
+      if (!gameScene) return;
+      const j = gameScene.photos.findIndex((p) => p.idx === i);
+      if (j >= 0) { overlay.remove(); player.seek(Math.max(0, gameScene.photoTimes[j] - 0.55)); if (!player.playing) player.play(); }
+      return;
+    }
     const ph = player.tl.phases.find((p) => p.type === 'photo' && p.photo.idx === i);
     if (ph) { overlay.remove(); player.seek(ph.t0 + 0.75); if (!player.playing) player.play(); }
   }
   if (wasPlaying) player.play();
   applyI18n(main);
+}
+
+/** Builds the game scene once the photos are loaded (photos → pixel art). */
+function ensureGameScene() {
+  if (!gameSceneReady) {
+    gameSceneReady = (async () => {
+      await Promise.all([imagesReady, loadGameFont()]);
+      gameScene = await buildGameScene(state.share, images || new Map(), { title: state.share.title || t('run.untitled') });
+      window.__gameScene = gameScene;
+      return gameScene;
+    })();
+  }
+  return gameSceneReady;
+}
+
+let saving = false;
+async function saveVideo(btn) {
+  if (saving) return;
+  saving = true;
+  const label = btn.querySelector('span');
+  btn.disabled = true;
+  try {
+    const sc = await ensureGameScene();
+    const { blob, ext } = await exportGameVideo(sc, { onProgress: (f) => { label.textContent = t('share.recording', { p: Math.round(f * 100) }); } });
+    const a = h('a', { href: URL.createObjectURL(blob), download: `run-with-shintaro-${new Date().toISOString().slice(0, 10)}.${ext}` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    window.__lastVideo = { size: blob.size, type: blob.type };
+  } catch (e) {
+    console.warn(e);
+    alert(t('share.videoFailed'));
+  } finally {
+    saving = false;
+    btn.disabled = false;
+    label.textContent = t('share.saveVideo');
+  }
 }
 
 function onKey(e) {
@@ -151,7 +219,8 @@ function onKey(e) {
     return;
   }
   loadFonts().then(() => player?.requestRender());
+  imagesReady = loadImages(state.share, state.resolve).then((m) => { images = m; });
   render();
-  images = await loadImages(state.share, state.resolve);
-  player?.setImages(images);
+  await imagesReady;
+  if (player && !(player instanceof GamePlayer)) player.setImages(images);
 })();

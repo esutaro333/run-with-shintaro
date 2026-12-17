@@ -18,7 +18,7 @@ const dict = {
     'record.course': 'コース', 'record.noCourse': 'コースなし', 'record.keepOn': '走行中は画面を点けたままにします。画面を消すとGPSが止まる場合があります。',
     'record.confirmFinish': 'ランを終了して保存しますか？', 'record.tooShort': '記録された地点が少ないため保存できませんでした。',
     'record.paused': '一時停止中',
-    'run.untitled': '無題のラン', 'run.titlePh': 'タイトル（例：朝の隅田川）', 'run.commentPh': 'ひとこと日記', 'run.replay': '追体験を再生',
+    'run.untitled': '無題のラン', 'run.titlePh': 'タイトル（例：朝の隅田川）', 'run.commentPh': 'ひとこと日記', 'run.replay': 'ラン動画を見る',
     'run.share': '公開・共有', 'run.photos': '写真', 'run.addPhotos': '写真を追加', 'run.noPhotos': '写真はまだありません。走りながら撮った写真を追加すると、追体験で表示されます。',
     'run.exportGpx': 'GPXを書き出す', 'run.saveAsCourse': 'コースとして保存', 'run.delete': 'このランを削除', 'run.confirmDelete': 'このランと写真を削除しますか？元に戻せません。',
     'run.placed.gps': '位置情報', 'run.placed.time': '撮影時刻', 'run.placed.manual': '手動', 'run.placed.none': '未配置',
@@ -59,6 +59,8 @@ const dict = {
     'share.notFound': 'この共有ページは見つかりませんでした。', 'share.preview': 'プレビュー（まだ公開されていません）', 'share.thanks': '一緒に走ってくれてありがとう',
     'share.photo': '写真', 'share.fullscreen': '全画面', 'share.tapToStart': 'タップして追体験をはじめる', 'share.madeWith': 'Run With Shintaro で記録',
     'share.restart': 'もう一度',
+    'share.mode': '表示', 'share.modeGame': 'ゲーム動画', 'share.modeMap': '地図で追体験', 'share.saveVideo': '動画を保存',
+    'share.recording': '録画中… {p}%', 'share.videoFailed': 'このブラウザでは動画を保存できませんでした（Chrome / Edge をお試しください）',
   },
   en: {
     brand: 'Run With Shintaro',
@@ -78,7 +80,7 @@ const dict = {
     'record.course': 'Course', 'record.noCourse': 'No course', 'record.keepOn': 'The screen stays on while running. GPS may stop if the screen turns off.',
     'record.confirmFinish': 'Finish and save this run?', 'record.tooShort': 'Too few points were recorded to save a run.',
     'record.paused': 'Paused',
-    'run.untitled': 'Untitled run', 'run.titlePh': 'Title (e.g. Morning by the Sumida)', 'run.commentPh': 'A line for the diary', 'run.replay': 'Play the replay',
+    'run.untitled': 'Untitled run', 'run.titlePh': 'Title (e.g. Morning by the Sumida)', 'run.commentPh': 'A line for the diary', 'run.replay': 'Watch the run video',
     'run.share': 'Publish & share', 'run.photos': 'Photos', 'run.addPhotos': 'Add photos', 'run.noPhotos': 'No photos yet. Photos taken on the run appear in the replay.',
     'run.exportGpx': 'Export GPX', 'run.saveAsCourse': 'Save as course', 'run.delete': 'Delete this run', 'run.confirmDelete': 'Delete this run and its photos? This cannot be undone.',
     'run.placed.gps': 'GPS', 'run.placed.time': 'Time', 'run.placed.manual': 'Manual', 'run.placed.none': 'Not placed',
@@ -119,6 +121,8 @@ const dict = {
     'share.notFound': 'This share page could not be found.', 'share.preview': 'Preview (not published yet)', 'share.thanks': 'Thanks for running with me',
     'share.photo': 'Photo', 'share.fullscreen': 'Fullscreen', 'share.tapToStart': 'Tap to start the run', 'share.madeWith': 'Recorded with Run With Shintaro',
     'share.restart': 'Again',
+    'share.mode': 'View', 'share.modeGame': 'Game video', 'share.modeMap': 'Map replay', 'share.saveVideo': 'Save video',
+    'share.recording': 'Recording… {p}%', 'share.videoFailed': 'Could not save the video in this browser (try Chrome or Edge).',
   },
 };
 
