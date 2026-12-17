@@ -2,7 +2,7 @@
 // - app shell: precached, served cache-first, refreshed on each new VERSION
 // - map tiles & fonts: cached as you browse (so a course you looked at works offline)
 // - published shares: network-first, so updates show up
-const VERSION = 'rws-v1';
+const VERSION = 'rws-v2';
 const SHELL = [
   './', 'index.html', 'share.html', 'manifest.webmanifest',
   'css/base.css', 'css/app.css', 'css/share.css',
